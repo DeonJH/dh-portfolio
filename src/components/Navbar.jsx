@@ -9,13 +9,14 @@ function Navbar() {
     const navItems = [
         { id: 'hero', label: 'Intro' },
         { id: 'about', label: 'About' },
+        { id: 'impact', label: 'Impact' },
         { id: 'projects', label: 'Projects' },
         { id: 'socials', label: 'Connect' }
     ];
 
     // IntersectionObserver for active section detection
     useEffect(() => {
-        const sectionIds = ['hero', 'about', 'projects', 'tech-news', 'socials'];
+        const sectionIds = ['hero', 'about', 'impact', 'projects', 'tech-news', 'socials'];
         const sections = sectionIds
             .map(id => document.getElementById(id))
             .filter(Boolean);
@@ -78,29 +79,38 @@ function Navbar() {
             initial={{ y: -100 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.6 }}
-            className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+            className={`fixed top-0 left-0 w-full z-50 transition-colors duration-300 border-b ${
                 scrolled
-                    ? 'bg-gradient-to-r from-gray-900 via-black to-gray-900 backdrop-blur-md border-b border-gray-500'
-                    : 'bg-gradient-to-r from-gray-900 via-black to-gray-900 backdrop-blur-sm'
+                    ? 'bg-[#020202]/75 backdrop-blur-md border-white/[0.06]'
+                    : 'bg-transparent border-transparent'
             }`}
         >
-            <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4">
-                <div className="flex justify-center items-center">
-                    <ul className="flex space-x-0.5 sm:space-x-1 bg-gray-800/50 rounded-full p-1 sm:p-2 backdrop-blur-sm border border-gray-600/30">
+            <div className="max-w-6xl mx-auto px-3 sm:px-8 py-3 sm:py-4">
+                <div className="flex justify-center md:justify-between items-center">
+                    <button
+                        type="button"
+                        onClick={() => scrollToSection('hero')}
+                        className="hidden md:block text-lg font-semibold tracking-[-0.01em] text-white rounded-md"
+                    >
+                        Deon Hill
+                    </button>
+                    <ul className="panel flex gap-0.5 sm:gap-1 rounded-full p-1">
                         {navItems.map((item) => (
                             <li key={item.id}>
                                 <button
+                                    type="button"
                                     onClick={() => scrollToSection(item.id)}
-                                    className={`relative px-3 sm:px-6 py-2.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 ${
+                                    aria-current={activeSection === item.id ? 'true' : undefined}
+                                    className={`relative px-2.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors duration-300 ${
                                         activeSection === item.id
-                                            ? 'text-white'
+                                            ? 'text-gray-950'
                                             : 'text-gray-300 hover:text-white'
                                     }`}
                                 >
                                     {activeSection === item.id && (
                                         <motion.div
                                             layoutId="activeTab"
-                                            className="absolute inset-0 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full"
+                                            className="absolute inset-0 bg-emerald-400 rounded-full"
                                             transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                                         />
                                     )}
