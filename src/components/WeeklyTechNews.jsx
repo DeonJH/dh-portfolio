@@ -1,26 +1,19 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { parseDigest } from '../utils/parseDigest.js';
+import SectionHeader from './SectionHeader';
+
+/*
+ * scripts/generate-digest.js asks for exactly 3 stories, ranked by importance,
+ * with no intro or closing. The cap below is a guard in case the model returns
+ * more (or for older digests generated with 6).
+ */
+const STORY_COUNT = 3;
 
 /*
  * V1 of this section fetched its digest live from Google Sheets. That data
  * source was replaced by a build-time generated tech-news.json (fetched below).
  * Legacy implementation + rationale: docs/legacy/weekly-tech-news-google-sheets.md
  */
-
-// Framer Motion variants for staggered card entrance (from motion.dev docs)
-const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-        opacity: 1,
-        transition: { staggerChildren: 0.08, delayChildren: 0.1 }
-    }
-};
-
-const itemVariants = {
-    hidden: { opacity: 0, y: 16 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } }
-};
 
 const WeeklyTechNews = () => {
     const [digest, setDigest] = useState('');
@@ -47,105 +40,46 @@ const WeeklyTechNews = () => {
     }, []);
 
     const parsed = digest ? parseDigest(digest) : null;
+    const stories = parsed ? parsed.categories.slice(0, STORY_COUNT) : [];
 
     return (
-        <section id="tech-news" className="py-20 px-6">
-            <div className="max-w-4xl mx-auto">
-                <motion.div
-                    initial={{ opacity: 0, y: 50 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-16"
-                >
-                    <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold mb-4">
-                        <span className="gradient-text">Weekly Tech News</span>
-                    </h2>
-                    {generated && (
-                        <p className="text-gray-400 text-sm">
-                            Updated: {new Date(generated).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-                        </p>
-                    )}
-                </motion.div>
-
-                {loading && (
-                    <div className="flex items-center justify-center py-16">
-                        <div className="text-center">
-                            <div className="animate-spin rounded-full h-12 w-12 border-2 border-green-400 border-t-transparent mx-auto" />
-                            <p className="text-gray-300 mt-4">Loading...</p>
-                        </div>
-                    </div>
+        <section id="tech-news" className="py-20 md:py-28">
+            <SectionHeader
+                title="Weekly tech news"
+                description="A digest written every Friday by the Automated Tech News Pipeline above."
+            >
+                {generated && (
+                    <p className="mt-2 text-sm text-gray-400">
+                        Updated {new Date(generated).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                    </p>
                 )}
+            </SectionHeader>
 
-                {error && !loading && (
-                    <div className="text-center py-8">
-                        <p className="text-red-400 text-sm">Unable to load content at this time.</p>
-                    </div>
-                )}
+            {loading && (
+                <div className="flex items-center gap-3 py-12 text-gray-400" role="status">
+                    <div className="animate-spin rounded-full h-5 w-5 border-2 border-emerald-400 border-t-transparent" />
+                    <p>Loading this week&apos;s digest…</p>
+                </div>
+            )}
 
-                {!loading && !error && parsed && (
-                    <div className="space-y-8">
-                        {/* Intro */}
-                        {parsed.intro && (
-                            <motion.p
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.6 }}
-                                viewport={{ once: true }}
-                                className="text-gray-300 text-lg leading-relaxed text-center max-w-2xl mx-auto"
-                            >
-                                {parsed.intro}
-                            </motion.p>
-                        )}
+            {error && !loading && (
+                <p className="py-8 text-gray-400">This week&apos;s digest couldn&apos;t be loaded. Refresh the page to try again.</p>
+            )}
 
-                        {/* Category cards — 2-column grid, staggered entrance */}
-                        <motion.div
-                            className="grid grid-cols-1 md:grid-cols-2 gap-3"
-                            variants={containerVariants}
-                            initial="hidden"
-                            whileInView="show"
-                            viewport={{ once: true }}
+            {!loading && !error && stories.length > 0 && (
+                <ul className="panel rounded-3xl px-6 sm:px-10 lg:px-12 divide-y divide-white/10">
+                    {stories.map((story) => (
+                        <li
+                            key={story.name}
+                            className="grid grid-cols-1 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)]
+                                       gap-x-10 lg:gap-x-16 gap-y-2 py-6 sm:py-8"
                         >
-                            {parsed.categories.slice(0, 6).map((cat, i) => (
-                                <motion.div
-                                    key={cat.name}
-                                    variants={itemVariants}
-                                    className="flex gap-4 p-5 bg-gradient-to-r from-gray-900 via-black to-gray-900 border border-gray-500 rounded-xl
-                                               hover:border-green-500/40 hover:shadow-lg hover:shadow-green-500/5
-                                               transition-all duration-300 group"
-                                >
-                                    {/* Number badge */}
-                                    <div className="shrink-0 w-7 h-7 rounded-full bg-green-500/20 border border-green-500/40
-                                                    flex items-center justify-center mt-0.5">
-                                        <span className="text-green-400 text-xs font-bold">{i + 1}</span>
-                                    </div>
-                                    {/* Content */}
-                                    <div className="min-w-0">
-                                        <span className="text-green-400 font-semibold text-sm uppercase tracking-wide
-                                                         group-hover:text-green-300 transition-colors">
-                                            {cat.name}
-                                        </span>
-                                        <p className="text-gray-300 text-sm leading-relaxed mt-1">{cat.body}</p>
-                                    </div>
-                                </motion.div>
-                            ))}
-                        </motion.div>
-
-                        {/* Closing */}
-                        {parsed.closing && (
-                            <motion.p
-                                initial={{ opacity: 0 }}
-                                whileInView={{ opacity: 1 }}
-                                transition={{ duration: 0.6, delay: 0.2 }}
-                                viewport={{ once: true }}
-                                className="text-gray-500 text-sm italic text-center pt-2"
-                            >
-                                {parsed.closing}
-                            </motion.p>
-                        )}
-                    </div>
-                )}
-            </div>
+                            <h3 className="font-semibold text-white">{story.name}</h3>
+                            <p className="max-w-[72ch] text-gray-400 leading-relaxed">{story.body}</p>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </section>
     );
 };
