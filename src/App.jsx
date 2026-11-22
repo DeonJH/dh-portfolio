@@ -1,9 +1,11 @@
 import './App.css'
+import { MotionConfig } from 'framer-motion';
 import ErrorBoundary from './components/ErrorBoundary';
 import AnimatedBackground from './components/AnimatedBackground';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
+import Impact from './components/Impact';
 import Projects from './components/Projects';
 import WeeklyTechNews from './components/WeeklyTechNews';
 import Socials from './components/Socials';
@@ -12,18 +14,21 @@ import Footer from './components/Footer';
 function App() {
   return (
     <ErrorBoundary>
-      <div className="App flex flex-col flex-1">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 md:px-8 w-full flex-1">
+      <MotionConfig reducedMotion="user">
+        <div className="App flex flex-col flex-1">
           <AnimatedBackground />
           <Navbar />
-          <Hero />
-          <About />
-          <Projects />
-          <WeeklyTechNews />
-          <Socials />
+          <main className="max-w-6xl mx-auto px-5 sm:px-8 w-full flex-1">
+            <Hero />
+            <About />
+            <Impact />
+            <Projects />
+            <WeeklyTechNews />
+            <Socials />
+          </main>
+          <Footer />
         </div>
-        <Footer />
-      </div>
+      </MotionConfig>
     </ErrorBoundary>
   );
 }
