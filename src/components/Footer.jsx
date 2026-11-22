@@ -1,27 +1,30 @@
-import { motion } from 'framer-motion';
-import { Code } from 'lucide-react';
+import { GITHUB_URL, LINKEDIN_URL, EMAIL_URL } from '../data/links.js';
+
+const links = [
+  { label: 'GitHub', href: GITHUB_URL },
+  { label: 'LinkedIn', href: LINKEDIN_URL },
+  { label: 'Email', href: EMAIL_URL }
+];
 
 function Footer() {
   return (
-    <footer className="bg-gradient-to-r from-gray-900 via-black to-gray-900 border-t border-gray-500 py-4">
-      <div className="max-w-7xl mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center"
-        >
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <Code className="text-green-400" size={16} />
-            <span className="text-gray-300">by</span>
-            <span className="gradient-text font-semibold">Deon Hill</span>
-          </div>
-          
-          <div className="text-gray-400 text-sm">
-            <p>&copy; {new Date().getFullYear()} • Crafting intelligent solutions</p>
-          </div>
-        </motion.div>
+    <footer className="border-t border-white/[0.06]">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between text-sm text-gray-400">
+        <p>&copy; {new Date().getFullYear()} Deon Hill</p>
+        <ul className="flex gap-6">
+          {links.map((link) => (
+            <li key={link.label}>
+              <a
+                href={link.href}
+                target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+                rel="noopener noreferrer"
+                className="hover:text-white transition-colors"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );
