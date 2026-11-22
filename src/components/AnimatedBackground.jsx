@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import FaIcon from "./FaIcon";
 import { buildParticles } from "../utils/particles.js";
 
 const AnimatedBackground = () => {
@@ -112,9 +112,9 @@ const AnimatedBackground = () => {
             transition: { duration: 0.3, ease: "easeOut" }
           }}
         >
-           <FontAwesomeIcon 
+           <FaIcon
              icon={particle.icon}
-             size="2x"
+             className="text-[2em]"
              style={{
                color: particle.color,
                filter: 'drop-shadow(0 0 8px rgba(0,0,0,0.3))',
