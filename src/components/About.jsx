@@ -1,82 +1,60 @@
-import { motion } from 'framer-motion';
 import { Code, Database, Bot, Workflow } from 'lucide-react';
+import SectionHeader from './SectionHeader';
+
+const features = [
+    {
+        icon: Code,
+        title: 'Software engineering',
+        description: 'Java, Python, and TypeScript across enterprise systems and production workloads'
+    },
+    {
+        icon: Database,
+        title: 'Data engineering',
+        description: 'Kafka, PostgreSQL, and pipelines that move data reliably at production scale'
+    },
+    {
+        icon: Bot,
+        title: 'AI integration',
+        description: 'Agents and LLM workflows integrated into production systems with OpenAI and LangChain'
+    },
+    {
+        icon: Workflow,
+        title: 'Automation',
+        description: 'n8n, Airflow, and custom orchestration for systems teams depend on daily'
+    }
+];
 
 function About() {
-    const features = [
-        {
-            icon: Code,
-            title: 'Software Engineering',
-            description: 'Java, Python, and TypeScript across enterprise systems and production workloads'
-        },
-        {
-            icon: Database,
-            title: 'Data Engineering',
-            description: 'Kafka, PostgreSQL, and pipelines that move data reliably at production scale'
-        },
-        {
-            icon: Bot,
-            title: 'AI Integration',
-            description: 'Agents and LLM workflows integrated into production systems with OpenAI and LangChain'
-        },
-        {
-            icon: Workflow,
-            title: 'Automation',
-            description: 'n8n, Airflow, and custom orchestration for systems teams depend on daily'
-        }
-    ];
-
     return (
-        <section id="about" className="py-12 md:py-20 px-4 sm:px-6">
-            <div className="max-w-7xl mx-auto">
-                <motion.div
-                    initial={{ opacity: 0, y: 50 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-16"
-                >
-                    <h2 className="text-4xl sm:text-5xl font-bold mb-6">
-                        <span className="gradient-text">About Me</span>
-                    </h2>
-                </motion.div>
+        <section id="about" className="py-20 md:py-28">
+            <SectionHeader title="About" />
 
-                <motion.div
-                    initial={{ opacity: 0, y: 50 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.2 }}
-                    viewport={{ once: true }}
-                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8 mb-16"
-                >
-                    {features.map((feature, index) => (
-                        <div
-                            key={index}
-                            className="bg-gradient-to-r from-gray-900 via-black to-gray-900 border border-gray-500 
-                                       p-4 md:p-6 rounded-xl text-center hover:scale-105 transition-all duration-300 
-                                       shadow-lg hover:shadow-2xl hover:border-green-500 backdrop-blur-sm opacity-90"
-                        >
-                            <feature.icon className="mx-auto mb-4 text-green-400" size={48} />
-                            <h3 className="text-xl font-semibold mb-3 text-white">{feature.title}</h3>
-                            <p className="text-gray-400 text-sm">{feature.description}</p>
-                        </div>
-                    ))}
-                </motion.div>
-
-                <motion.div
-                    initial={{ opacity: 0, y: 50 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.4 }}
-                    viewport={{ once: true }}
-                    className="bg-gradient-to-r from-gray-900 via-black to-gray-900 border border-gray-500 
-                               p-4 md:p-8 rounded-xl shadow-lg backdrop-blur-sm opacity-90"
-                >
-                    <p className="text-base sm:text-lg text-gray-300 leading-relaxed">
-                        My focus is software that does what it&apos;s supposed to do, then keeps doing it.
-                        The stack shifts from project to project (backend services, data pipelines, AI agents, frontend apps),
-                        but the discipline doesn&apos;t. Across all of it, the engineering decisions matter more than
-                        any single framework. The standard is software that holds up under heavy load, stays
-                        maintainable, and follows best practices.
+            {/* One frosted panel for the whole section, so it sits on the same glass as the rest of the page */}
+            <div className="panel rounded-3xl p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 lg:gap-16 items-start">
+                <div className="space-y-4 text-lg text-gray-300 leading-relaxed max-w-prose">
+                    <p>
+                        I work on an interface integration engine for healthcare: the software that lets
+                        separate healthcare systems exchange data. I&apos;m involved across the full software
+                        development life cycle, from requirements and design through testing, release and production support.
                     </p>
-                </motion.div>
+                    <p>
+                        My experience covers legacy systems, IBM and Linux servers, Spring Boot
+                        services and React front ends. The projects on this page show what else I build:
+                        event-driven services, data pipelines and AI integrations.
+                    </p>
+                </div>
+
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8 lg:pt-2">
+                    {features.map((feature) => (
+                        <li key={feature.title} className="border-t border-white/10 pt-6">
+                            <div className="flex items-center gap-3">
+                                <feature.icon size={20} aria-hidden="true" className="shrink-0 text-emerald-400" />
+                                <h3 className="text-lg font-semibold text-white">{feature.title}</h3>
+                            </div>
+                            <p className="mt-3 text-gray-400 leading-relaxed">{feature.description}</p>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </section>
     );
