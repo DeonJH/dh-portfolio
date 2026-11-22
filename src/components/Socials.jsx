@@ -1,88 +1,63 @@
-import { motion } from 'framer-motion';
 import { Mail } from 'lucide-react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import FaIcon from './FaIcon';
 import { faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons';
+import { GITHUB_URL, LINKEDIN_URL, EMAIL, EMAIL_URL } from '../data/links.js';
 
-const FaIcon = (icon) => {
-    const FaIconComponent = ({ size, className }) => (
-        <FontAwesomeIcon icon={icon} className={className} style={{ fontSize: size }} />
-    );
-    return FaIconComponent;
-};
+const socialLinks = [
+    { name: 'LinkedIn', url: LINKEDIN_URL, icon: <FaIcon icon={faLinkedin} className="text-[#4f9de8]" /> },
+    { name: 'GitHub', url: GITHUB_URL, icon: <FaIcon icon={faGithub} className="text-gray-200" /> }
+];
 
 const Socials = () => {
-    const socialLinks = [
-        {
-            name: 'LinkedIn',
-            icon: FaIcon(faLinkedin),
-            url: 'https://linkedin.com/in/deonhill',
-            color: 'from-blue-600 to-blue-700',
-            hoverColor: 'hover:from-blue-500 hover:to-blue-600',
-            description: 'Connect with me professionally'
-        },
-        {
-            name: 'GitHub',
-            icon: FaIcon(faGithub),
-            url: 'https://github.com/DeonJH',
-            color: 'from-gray-700 to-gray-800',
-            hoverColor: 'hover:from-gray-600 hover:to-gray-700',
-            description: 'Check out my code repositories'
-        },
-        {
-            name: 'Email',
-            icon: Mail,
-            url: 'mailto:Contact@deonhill.dev',
-            color: 'from-green-600 to-emerald-700',
-            hoverColor: 'hover:from-green-500 hover:to-emerald-600',
-            description: 'Get in touch directly'
-        }
-    ];
-
     return (
-        <section id="socials" className="py-12 px-6">
-            <div className="max-w-4xl mx-auto">
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-12"
-                >
-                    <h2 className="text-4xl sm:text-5xl font-bold mb-6">
-                        <span className="gradient-text">Let&apos;s Connect</span>
+        <section id="socials" className="pt-8 pb-20 md:pt-12 md:pb-28">
+            <div className="panel rounded-3xl p-8 sm:p-12 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10">
+                <div className="max-w-md">
+                    <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] text-white">
+                        Let&apos;s connect
                     </h2>
-                </motion.div>
-
-                <div className="flex justify-center items-center gap-8 flex-wrap">
-                    {socialLinks.map((social, index) => (
-                        <motion.a
-                            key={social.name}
-                            href={social.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            initial={{ opacity: 0, y: 30 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, delay: index * 0.1 }}
-                            viewport={{ once: true }}
-                            whileHover={{ scale: 1.05 }}
-                            className="group"
-                        >
-                            <div className="flex items-center gap-3 px-6 py-3 bg-gray-800/50 border border-gray-600
-                                          rounded-full hover:border-gray-500 transition-all duration-300
-                                          backdrop-blur-sm hover:bg-gray-700/50">
-                                <social.icon size={20} className={`${
-                                    social.name === 'LinkedIn' ? 'text-blue-400' :
-                                    social.name === 'GitHub' ? 'text-gray-300' :
-                                    'text-green-400'
-                                }`} />
-                                <span className="text-gray-200 font-medium">{social.name}</span>
-                            </div>
-                        </motion.a>
-                    ))}
+                    <p className="mt-3 text-lg text-gray-400 leading-relaxed">
+                        Email is the fastest way to reach me. I&apos;m also on LinkedIn and GitHub.
+                    </p>
+                    <a
+                        href={EMAIL_URL}
+                        className="mt-6 inline-block text-xl sm:text-2xl font-medium text-emerald-300 hover:text-emerald-200
+                                   underline decoration-emerald-400/30 underline-offset-[6px] hover:decoration-emerald-300
+                                   transition-colors break-all"
+                    >
+                        {EMAIL}
+                    </a>
                 </div>
+
+                <ul className="grid grid-cols-1 sm:flex sm:flex-wrap lg:flex-nowrap lg:shrink-0 gap-3">
+                    <li>
+                        <a
+                            href={EMAIL_URL}
+                            className="w-full justify-center inline-flex items-center gap-2.5 rounded-full bg-emerald-400 px-6 py-3 font-semibold text-gray-950
+                                       hover:bg-emerald-300 transition-colors"
+                        >
+                            <Mail size={18} aria-hidden="true" />
+                            Email me
+                        </a>
+                    </li>
+                    {socialLinks.map((social) => (
+                        <li key={social.name}>
+                            <a
+                                href={social.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="panel w-full justify-center inline-flex items-center gap-2.5 rounded-full px-6 py-3 font-semibold text-white
+                                           hover:border-white/25 transition-colors"
+                            >
+                                {social.icon}
+                                {social.name}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </section>
     );
-}
+};
 
 export default Socials;
