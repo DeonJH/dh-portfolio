@@ -1,186 +1,176 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { ExternalLink } from 'lucide-react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faGithub } from '@fortawesome/free-brands-svg-icons';
+import { useState } from 'react';
+import {
+    Inbox, Server, Waypoints, Bot, Database, Rss, GitBranch, Sparkles, FileJson
+} from 'lucide-react';
+import SectionHeader from './SectionHeader';
+import FlowDiagram from './FlowDiagram';
 
-function Projects() {
-    const [expandedCards, setExpandedCards] = useState({});
-    const [isLargeScreen, setIsLargeScreen] = useState(
-        typeof window !== 'undefined' && window.innerWidth >= 1024
-    );
+const featured = {
+    title: 'Ticket Routing System',
+    status: 'In progress',
+    summary:
+        'Event-driven microservices that classify incoming support tickets with an LLM and route each one to the right agent. ' +
+        'A ticket-service accepts tickets over REST and publishes events to Kafka; a ticket-routing-service consumes them, ' +
+        'enriches each ticket with GPT-4.1-nano via Spring AI, then assigns it.',
+    highlights: [
+        'LLM enrichment classifies each ticket, extracts the skills it needs, and detects sentiment',
+        'Routing uses a sealed-interface strategy pattern with workload balancing and WGS84 geolocation, and exports training data for a LightGBM routing model',
+        'Kafka Streams workload analytics, Kafka Connect reporting, Avro with Schema Registry, and a dead letter topic for fault tolerance',
+        'Prometheus, Grafana, and Micrometer track consumer lag, routing latency, and business metrics'
+    ],
+    techStack: [
+        'JDK 25', 'Spring Boot 4', 'Spring AI', 'Apache Kafka', 'Kafka Streams', 'Kafka Connect',
+        'Schema Registry', 'Avro', 'PostgreSQL', 'OpenAI API', 'Prometheus', 'Grafana', 'Micrometer',
+        'Docker', 'Machine Learning', 'REST API', 'Event-Driven Architecture'
+    ],
+    flow: [
+        { icon: Inbox, label: 'REST API', detail: 'Support tickets arrive' },
+        { icon: Server, label: 'ticket-service', detail: 'Spring Boot, publishes events' },
+        { icon: Waypoints, label: 'Apache Kafka', detail: 'Avro + Schema Registry, KRaft', accent: true },
+        { icon: Bot, label: 'ticket-routing-service', detail: 'Spring AI enrichment, routing strategy' },
+        { icon: Database, label: 'PostgreSQL', detail: 'Kafka Connect JDBC Sink' }
+    ]
+};
 
-    useEffect(() => {
-        const mql = window.matchMedia('(min-width: 1024px)');
-        const handler = (e) => setIsLargeScreen(e.matches);
-        mql.addEventListener('change', handler);
-        return () => mql.removeEventListener('change', handler);
-    }, []);
+const projects = [
+    {
+        title: 'Personal Finance Assistant',
+        description:
+            'An AI agent that helps people understand their personal spending. It reads transactions from a CSV file, ' +
+            'summarizes totals by category, and answers natural language questions using GPT-3.5 Turbo. Built with ' +
+            'LangChain, FastAPI, and a Streamlit chat UI with persistent conversation memory, with LangSmith used to ' +
+            'monitor and improve its performance.',
+        techStack: ['LangChain', 'LangGraph', 'LangSmith', 'FastAPI', 'OpenAI API', 'Python'],
+        image: '/assets/finance-assistant.webp'
+    },
+    {
+        title: 'Automated Tech News Pipeline',
+        description:
+            'Powers the Weekly Tech News section on this site. Every Friday a GitHub Actions workflow pulls RSS feeds ' +
+            'from TechCrunch, OpenAI, ML Mastery, and Stack Overflow, uses GPT-6.2 Astra to write a digest, and stores ' +
+            'it as a static JSON file that the React component reads directly.',
+        history:
+            'Version 1 ran on n8n with GPT-4o-mini, saved results to Google Sheets, and called the Sheets API on every ' +
+            'visit. The redesign cut pipeline complexity and removed those runtime API calls.',
+        techStack: ['GitHub Actions', 'OpenAI API', 'Node.js', 'React', 'CI/CD', 'n8n', 'Google Sheets API'],
+        flow: [
+            { icon: Rss, label: 'RSS feeds', detail: '4 sources' },
+            { icon: GitBranch, label: 'GitHub Actions', detail: 'Every Friday' },
+            { icon: Sparkles, label: 'OpenAI', detail: 'Writes the digest', accent: true },
+            { icon: FileJson, label: 'Static JSON', detail: 'Read by React' }
+        ]
+    }
+];
 
-    const toggleCard = (index) => {
-        setExpandedCards(prev => ({ ...prev, [index]: !prev[index] }));
-    };
+const VISIBLE_TAGS = 8;
 
-    const projects = [
-
-        {
-            title: 'Automated Tech News Digest',
-            description: 'The original automation behind the "Weekly Tech News" section. Built with n8n to weekly scrape RSS feeds from TechCrunch, OpenAI, ML Mastery, and StackOverflow, used GPT-4o-mini for AI summarization, saved results to Google Sheets, and displayed them via Google Sheets API. This was redesigned to reduce pipeline complexity and eliminate runtime API calls. The weekly digest now loads from a static file instead of making a API request on every visit.',
-            techStack: ['n8n', 'OpenAI API', 'Google Sheets API', 'Google Cloud Platform', 'Workflow Automation'],
-            image: 'https://images.pexels.com/photos/8386440/pexels-photo-8386440.jpeg?auto=compress&cs=tinysrgb&w=800',
-            badge: { label: 'Legacy', color: 'amber' },
-            github: null,
-            demo: null
-        },
-        {
-            title: 'Automated Tech News Pipeline',
-            description: 'The current version powering the "Weekly Tech News" section. A GitHub Actions workflow runs every Friday, scraping RSS feeds from TechCrunch, OpenAI, ML Mastery, and StackOverflow, then uses GPT-6.2 Astra to generate a digest stored as a static JSON file. The React component reads the file directly and displays the news.',
-            techStack: ['GitHub Actions', 'OpenAI API', 'Node.js', 'React', 'CI/CD', 'Automated Deployment'],
-            image: 'https://images.pexels.com/photos/18287623/pexels-photo-18287623.jpeg?auto=compress&cs=tinysrgb&w=800',
-            github: null,
-            demo: null
-        },
-        {
-            title: 'AI Powered Finance Assistant',
-            description: 'AI agent built with LangChain, LangSmith to monitor and improve performance, FastAPI, and Streamlit that helps users analyze and understand their personal spending. Reads spending data from a CSV file, summarizes category totals, and answers natural language questions using GPT-3.5 Turbo. Features real time chat UI, persistent conversation memory, error handling, and clean UX.',
-            techStack: ['LangChain', 'LangGraph', 'LangSmith', 'FastAPI', 'OpenAI API', 'AI Agents', 'NLP', 'Python'],
-            image: '/assets/finance-assistant.png',
-            github: null,
-            demo: null
-        },
-        {
-            title: 'Ticket Routing System',
-            description: 'Event-driven microservices system built with Spring Boot 4, Apache Kafka, and Spring AI. A ticket-service accepts support tickets via REST API and publishes events to Kafka. A ticket-routing-service consumes events, enriches tickets using LLM analysis (GPT-4.1-nano via Spring AI) for auto-classification, skill extraction, and sentiment detection, then intelligently routes tickets using sealed-interface strategy pattern with workload balancing and WGS84 geolocation. Features Kafka Streams for real-time workload analytics with interactive queries, Kafka Connect JDBC Sink for automated reporting, Avro serialization with Schema Registry for schema governance, and a Dead Letter Topic pipeline for fault tolerance. Monitored with Prometheus and Grafana dashboards tracking consumer lag, routing latency, and custom business metrics via Micrometer. Includes ML training data export pipeline for LightGBM-based routing improvement. Runs on a multi-broker KRaft cluster with performance-tuned producers/consumers. Built with JDK 25 features including sealed interfaces, records, pattern matching, and virtual threads.',
-            techStack: ['JDK 25', 'Spring Boot 4', 'Spring AI', 'Apache Kafka', 'Kafka Streams', 'Kafka Connect', 'Schema Registry', 'Avro', 'PostgreSQL', 'OpenAI API', 'Prometheus', 'Grafana', 'Micrometer', 'Docker', 'Machine Learning', 'REST API', 'Event-Driven Architecture'],
-            image: 'https://images.pexels.com/photos/18337612/pexels-photo-18337612.jpeg?auto=compress&cs=tinysrgb&w=800',
-            badge: { label: 'In Progress', color: 'amber' },
-            github: null,
-            demo: null
-        }
-    ];
+function TagList({ tags, limit }) {
+    const [expanded, setExpanded] = useState(false);
+    const hidden = limit ? tags.length - limit : 0;
+    const visible = limit && !expanded ? tags.slice(0, limit) : tags;
 
     return (
-        <section id="projects" className="py-12 md:py-20 px-4 sm:px-6">
-            <div className="max-w-7xl mx-auto">
-                <motion.div
-                    initial={{ opacity: 0, y: 50 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-16"
-                >
-                    <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold mb-6">
-                        <span className="gradient-text">Projects</span>
-                    </h2>
-                    <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-                        Here are my projects showcasing my expertise in AI, automation, data engineering and software engineering.
-                    </p>
-                </motion.div>
+        <ul className="flex flex-wrap gap-2">
+            {visible.map((tag) => (
+                <li key={tag} className="tag">{tag}</li>
+            ))}
+            {hidden > 0 && (
+                <li>
+                    <button
+                        type="button"
+                        onClick={() => setExpanded((v) => !v)}
+                        aria-expanded={expanded}
+                        className="tag text-emerald-300 hover:text-emerald-200 hover:border-emerald-400/30 transition-colors"
+                    >
+                        {expanded ? 'Show fewer' : `+${hidden} more`}
+                    </button>
+                </li>
+            )}
+        </ul>
+    );
+}
 
-                <div className={`grid gap-8 ${projects.length === 1 ? 'grid-cols-1 max-w-2xl mx-auto' : 'grid-cols-1 lg:grid-cols-2'}`}>
-                    {projects.map((project, index) => (
-                        <motion.div
-                            key={project.title}
-                            initial={{ opacity: 0, y: 50 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, delay: index * 0.1 }}
-                            viewport={{ once: true }}
-                            className="bg-gradient-to-r from-gray-900 via-black to-gray-900 border border-gray-500 
-                                       rounded-xl overflow-hidden hover:scale-105 transition-all duration-300 
-                                       shadow-lg hover:shadow-2xl hover:border-green-500 group backdrop-blur-sm"
-                        >
-                            <div className="relative overflow-hidden">
-                                <img
-                                    src={project.image}
-                                    alt={project.title}
-                                    loading="lazy"
-                                    className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-gray-900 to-transparent opacity-70" />
-                                {project.badge && (
-                                    <span className={`absolute top-3 right-3 px-2 py-1 text-xs font-semibold rounded-full border ${
-                                        project.badge.color === 'green'
-                                            ? 'bg-green-500/30 text-green-300 border-green-500/50'
-                                            : 'bg-amber-700/60 text-amber-200 border-amber-600/70'
-                                    }`}>
-                                        {project.badge.label}
-                                    </span>
-                                )}
-                            </div>
-                            
-                            <div className="p-4 sm:p-6">
-                                <h3 className="text-2xl font-bold mb-3">
-                                    <span className="gradient-text">{project.title}</span>
-                                </h3>
-                                <p className={`text-gray-300 leading-relaxed ${!expandedCards[index] ? 'lg:line-clamp-[10]' : ''}`}>
-                                    {project.description}
-                                </p>
+function Projects() {
+    return (
+        <section id="projects" className="py-20 md:py-28">
+            <SectionHeader
+                title="Projects"
+                description="Work across AI, automation, data engineering, and backend systems."
+            />
 
-                                {(() => {
-                                    const maxVisible = 10;
-                                    const isExpanded = expandedCards[index];
-                                    const shouldTruncate = isLargeScreen && !isExpanded;
-                                    const visibleTech = shouldTruncate ? project.techStack.slice(0, maxVisible) : project.techStack;
-                                    const hiddenCount = project.techStack.length - maxVisible;
-                                    const needsToggle = isLargeScreen && (project.description.length > 500 || project.techStack.length > maxVisible);
+            {/* Featured project */}
+            <article className="panel rounded-3xl p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-10 lg:gap-14">
+                <div>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <h3 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-white">
+                            {featured.title}
+                        </h3>
+                        <span className="rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-400/10 text-amber-300 ring-1 ring-amber-400/25">
+                            {featured.status}
+                        </span>
+                    </div>
+                    <p className="mt-4 text-gray-300 text-lg leading-relaxed max-w-prose">{featured.summary}</p>
 
-                                    return (
-                                        <>
-                                            <div className="flex flex-wrap gap-2 mt-4 justify-center">
-                                                {visibleTech.map((tech) => (
-                                                    <span
-                                                        key={tech}
-                                                        className="px-3 py-1 bg-green-500/20 text-green-300 rounded-full text-sm border border-green-500/30"
-                                                    >
-                                                        {tech}
-                                                    </span>
-                                                ))}
-                                                {shouldTruncate && hiddenCount > 0 && (
-                                                    <span className="px-3 py-1 bg-gray-500/20 text-gray-400 rounded-full text-sm border border-gray-500/30">
-                                                        +{hiddenCount} more
-                                                    </span>
-                                                )}
-                                            </div>
-                                            {needsToggle && (
-                                                <button
-                                                    onClick={() => toggleCard(index)}
-                                                    className="text-green-400 hover:text-green-300 text-sm mt-3 transition-colors"
-                                                >
-                                                    {isExpanded ? 'See less \u25b4' : 'See more \u25b8'}
-                                                </button>
-                                            )}
-                                        </>
-                                    );
-                                })()}
+                    <ul className="mt-6 space-y-2.5 max-w-prose">
+                        {featured.highlights.map((item) => (
+                            <li key={item} className="flex gap-3 text-gray-400 leading-relaxed">
+                                <span aria-hidden="true" className="mt-[0.6rem] w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-400/70" />
+                                <span>{item}</span>
+                            </li>
+                        ))}
+                    </ul>
 
-                                <div className="flex gap-4 mt-4">
-                                    {project.github && project.github !== '#' && (
-                                        <a
-                                            href={project.github}
-                                            className="flex items-center gap-2 text-gray-300 hover:text-green-400 transition-colors"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            <FontAwesomeIcon icon={faGithub} className="text-xl" />
-                                            <span>Code</span>
-                                        </a>
-                                    )}
-                                    {project.demo && project.demo !== '#' && (
-                                        <a
-                                            href={project.demo}
-                                            className="flex items-center gap-2 text-gray-300 hover:text-green-400 transition-colors"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            <ExternalLink size={20} />
-                                            <span>Live Demo</span>
-                                        </a>
-                                    )}
-                                </div>
-                            </div>
-                        </motion.div>
-                    ))}
+                    <div className="mt-8">
+                        <TagList tags={featured.techStack} limit={VISIBLE_TAGS} />
+                    </div>
                 </div>
+
+                <div className="rounded-2xl border border-white/[0.06] bg-black/30 p-5 self-start">
+                    <p className="text-sm font-medium text-gray-400 mb-4">How it works</p>
+                    <FlowDiagram steps={featured.flow} label={`${featured.title} architecture`} direction="vertical" />
+                </div>
+            </article>
+
+            {/* Other projects */}
+            <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {projects.map((project) => (
+                    <article
+                        key={project.title}
+                        className="panel rounded-3xl overflow-hidden flex flex-col hover:border-white/20 transition-colors"
+                    >
+                        <div className="border-b border-white/[0.06] bg-black/30">
+                            {project.image ? (
+                                // Framed like an app window rising from the card edge
+                                <div className="h-52 sm:h-56 px-5 sm:px-8 pt-6 overflow-hidden">
+                                    <img
+                                        src={project.image}
+                                        alt={`Screenshot of the ${project.title} chat interface`}
+                                        loading="lazy"
+                                        className="w-full h-full object-cover object-top rounded-t-xl
+                                                   border border-b-0 border-white/15 shadow-2xl shadow-black/60"
+                                    />
+                                </div>
+                            ) : (
+                                <div className="sm:h-56 flex items-center px-5 py-6">
+                                    <FlowDiagram steps={project.flow} label={`${project.title} flow`} />
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="p-6 sm:p-8 flex flex-col flex-1">
+                            <h3 className="text-xl sm:text-2xl font-semibold tracking-[-0.015em] text-white">
+                                {project.title}
+                            </h3>
+                            <p className="mt-3 text-gray-300 leading-relaxed">{project.description}</p>
+                            {project.history && (
+                                <p className="mt-3 text-gray-400 leading-relaxed">{project.history}</p>
+                            )}
+                            <div className="mt-auto pt-6">
+                                <TagList tags={project.techStack} />
+                            </div>
+                        </div>
+                    </article>
+                ))}
             </div>
         </section>
     );
