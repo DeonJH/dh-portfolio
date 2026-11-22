@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 function Navbar() {
     const [activeSection, setActiveSection] = useState('hero');
     const [scrolled, setScrolled] = useState(false);
-    const isClickScrolling = useRef(false);
+    const isClickScrollingRef = useRef(false);
 
     const navItems = [
         { id: 'hero', label: 'Intro' },
@@ -23,7 +23,7 @@ function Navbar() {
 
         const observer = new IntersectionObserver(
             (entries) => {
-                if (isClickScrolling.current) return;
+                if (isClickScrollingRef.current) return;
 
                 entries.forEach((entry) => {
                     if (entry.isIntersecting) {
@@ -44,7 +44,7 @@ function Navbar() {
         const handleScroll = () => {
             setScrolled(window.scrollY > 50);
 
-            if (isClickScrolling.current) return;
+            if (isClickScrollingRef.current) return;
 
             const documentHeight = document.documentElement.scrollHeight;
             if (window.scrollY + window.innerHeight >= documentHeight - 50) {
@@ -59,17 +59,17 @@ function Navbar() {
     const scrollToSection = (sectionId) => {
         const element = document.getElementById(sectionId);
         if (element) {
-            isClickScrolling.current = true;
+            isClickScrollingRef.current = true;
             setActiveSection(sectionId);
             element.scrollIntoView({ behavior: 'smooth' });
 
             const fallback = setTimeout(() => {
-                isClickScrolling.current = false;
+                isClickScrollingRef.current = false;
             }, 1000);
 
             window.addEventListener('scrollend', () => {
                 clearTimeout(fallback);
-                isClickScrolling.current = false;
+                isClickScrollingRef.current = false;
             }, { once: true });
         }
     };

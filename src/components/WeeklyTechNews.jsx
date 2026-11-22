@@ -22,21 +22,24 @@ const WeeklyTechNews = () => {
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        let ignore = false;
-        fetch(`${import.meta.env.BASE_URL}tech-news.json?v=${Date.now()}`)
+        const controller = new AbortController();
+        const signal = controller.signal;
+        fetch(`${import.meta.env.BASE_URL}tech-news.json?v=${Date.now()}`, { signal: controller.signal })
             .then(r => {
                 if (!r.ok) throw new Error(`Failed to load news (${r.status})`);
                 return r.json();
             })
             .then(data => {
-                if (!ignore) {
+                if (!signal.aborted) {
                     setDigest(data.digest || '');
                     setGenerated(data.generated || null);
                 }
             })
-            .catch(err => { if (!ignore) setError(err.message); })
-            .finally(() => { if (!ignore) setLoading(false); });
-        return () => { ignore = true; };
+            // An unmount aborts the request, which rejects with an AbortError;
+            // that is expected, so it must not surface as a load error.
+            .catch(err => { if (!signal.aborted) setError(err.message); })
+            .finally(() => { if (!signal.aborted) setLoading(false); });
+        return () => controller.abort();
     }, []);
 
     const parsed = digest ? parseDigest(digest) : null;

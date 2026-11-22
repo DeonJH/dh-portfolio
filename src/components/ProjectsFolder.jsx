@@ -27,8 +27,8 @@ const ProjectsFolder = () => {
       {isOpen && (
         <div className="mt-2 w-48 bg-gray-900 border border-gray-700 rounded-lg shadow-lg z-50">
           <ul className="py-2">
-            {projects.map((project, index) => (
-              <li key={index}>
+            {projects.map((project) => (
+              <li key={project.link}>
                 <a
                   href={project.link}
                   className="block px-4 py-2 text-gray-300 hover:bg-gray-700 hover:text-white transition"
